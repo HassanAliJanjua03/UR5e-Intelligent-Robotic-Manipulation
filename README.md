@@ -6,15 +6,11 @@
 
 `Python` · `MuJoCo` · `Robotics` · `Nonlinear Control` · `RGB-D` · `Reinforcement Learning`
 
-UR5e in the simulation laboratory (original media awaiting upload)
-
-*Actual frame from the recorded computed-torque simulation — not an illustration or a stock image.*
-
-Watch computed-torque motion (pending upload) · Watch servo motion (pending upload) · Technical notes (pending upload) · Results and datasets (pending upload)
+[Technical notes](docs/engineering.md) · [Recorded controller metrics](results/engineering/controller_comparison.csv)
 
 </div>
 
-> **Publication status:** This is the initial online release. Core code and numerical summaries are being published separately from the original mesh, graph, video and dataset files. Those assets remain in the full prepared archive; media is not replaced with compressed previews.
+> **Repository status:** Source code, numerical summaries and the experiment guide are published. Original simulation photographs, full-resolution plots, MP4 videos, raw logs, checkpoint and bundled robot meshes are still in the prepared project archive and have not yet been transferred. The vector comparison below is generated from the recorded numerical metrics. No original media has been resized or recompressed.
 
 ## Why I worked on this project
 
@@ -36,7 +32,7 @@ The computed-torque run recorded **0.00155° joint RMSE** and a maximum Cartesia
 
 The fixed-base UR5e has six revolute joints: shoulder pan, shoulder lift, elbow and three wrist joints. Its MJCF description includes visual meshes, collision geometries, inertias, damping, joint limits and original position actuators. The custom laboratory adds an overview camera, lighting, floor and virtual sensors. All kinematic calculations use the upstream `attachment_site` (flange); a gripper TCP is not included.
 
-Recorded servo movement (original media awaiting upload)
+
 
 The architecture follows a conventional robotics feedback loop:
 
@@ -110,7 +106,7 @@ $$ q_d(t)=q_0+(q_f-q_0)(10s^3-15s^4+6s^5),\qquad s=t/T $$
 
 The profile gives zero reference velocity and acceleration at both endpoints. The script checks joint limits and discrete path samples for contact, then checks contact during integration. This is not a continuous collision guarantee or a general obstacle planner.
 
-Saved dynamics data (pending upload) · Trajectory and controller implementation (pending upload)
+Saved dynamics data (pending upload) · [Trajectory and controller implementation](engineering_lab.py)
 
 ## 05 · Closed-loop control and performance
 
@@ -128,7 +124,7 @@ I compared the three custom controllers using their recorded common joint refere
 | PID | 0.03117 | 0.61503 | 1.61944 | 23.7328 | 28.8907 |
 | **Computed torque** | **0.00155** | **0.01857** | **0.04107** | 23.7311 | 28.8523 |
 
-Matched controller comparison (original media awaiting upload)
+![Matched controller comparison](media/online_controller_comparison.svg)
 
 The model-based controller tracks the reference more closely in this particular simulation, with similar peak torque. PID only slightly improves Cartesian RMSE relative to PD; adding an integral term does not automatically make every metric better. All three logs report zero sampled contacts and zero saturated samples. The work metric is the integral of absolute joint mechanical power, not electrical energy.
 
@@ -138,42 +134,23 @@ The servo log has 550 samples and ends at 10.98 s, while the other logs end at 1
 
 ### Original engineering plots
 
-Computed-torque joint tracking (original media awaiting upload)
+The archived experiment contains joint tracking, torque, Cartesian trajectory and error plots for all four controllers, plus the original servo and computed-torque recordings. These native-resolution files and raw time-series logs are pending upload.
 
-| Cartesian trajectory | Tracking error |
-|---|---|
-| Computed trajectory (original media awaiting upload) (pending upload) | Computed error (original media awaiting upload) (pending upload) |
-
-Computed-torque joint torques (original media awaiting upload)
-
-The prepared archive retains all original plots at their native resolution; the original media and full datasets are pending transfer to this repository.
-
-| Controller | Joint tracking | Torque | 3D trajectory | Error | CSV / video |
-|---|---|---|---|---|---|
-| Servo | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | CSV (pending upload) · MP4 (pending upload) |
-| PD | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | CSV (pending upload) |
-| PID | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | CSV (pending upload) |
-| Computed torque | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | PNG (pending upload) | CSV (pending upload) · MP4 (pending upload) |
-
-[Full recorded metrics](results/engineering/controller_comparison.csv) · Coordinated joint-motion log (pending upload)
+[Full recorded metrics](results/engineering/controller_comparison.csv)
 
 ## 06 · Virtual sensing and reinforcement learning
 
-The overview camera captures RGB and metric depth information. The recorded RGB and depth images are original outputs, not generated visuals; the files are pending transfer. Raw depth is stored as a NumPy array for later perception experiments.
+The overview camera captures RGB and metric depth information. The recorded images are original outputs, not generated visuals. Raw depth is stored as a NumPy array in the prepared archive.
 
-| RGB image | Depth preview |
-|---|---|
-| RGB image (original media awaiting upload) | Depth preview (original media awaiting upload) |
-
-Metric depth array (pending upload) · Capture script (pending upload)
+The original RGB and depth files are pending upload. [Capture script](capture_camera.py)
 
 A Gymnasium reaching environment is also included. Its six bounded actions command small joint-position increments; its 15-component observation contains joint positions, velocities and goal-relative flange position. The archive contains a saved PPO checkpoint, but no held-out evaluation log or success-rate evidence. It is an experimental reaching baseline, not a trained grasping system.
 
-Environment (pending upload) · Checkpoint (pending upload)
+[Environment](reaching_rl.py) · Checkpoint (pending upload)
 
 ## Reproduce the experiments
 
-For this initial online version, download the pinned robot model using the setup command below. The full prepared archive also contains the original model and license. Use a fresh Python virtual environment with MuJoCo-compatible dependencies; Python 3.12 is a reasonable starting point if available. The uploaded PPO checkpoint reports Python 3.15.2 and SB3 2.9.2, so model compatibility may require that environment.
+Download the pinned upstream robot model using the setup command below (skip it if the full original archive has already been extracted). Use a fresh Python virtual environment with MuJoCo-compatible dependencies; Python 3.12 is a reasonable starting point if available. The uploaded PPO checkpoint reports Python 3.15.2 and SB3 2.9.2, so model compatibility may require that environment.
 
 ```bat
 python -m venv .venv
@@ -195,9 +172,9 @@ python engineering_lab.py motion --controller computed --video
 python engineering_results.py
 ```
 
-**Back up `results/` before running.** The original scripts overwrite same-named outputs. For a fair servo comparison, also run `python engineering_lab.py motion --controller servo --duration 4 --headless` with the same default trajectory; this is a proposed new experiment, not the archived servo result. Video and RGB-D rendering need working OpenGL. See the full experiment guide (pending upload) for all commands.
+**Back up `results/` before running.** The original scripts overwrite same-named outputs. For a fair servo comparison, also run `python engineering_lab.py motion --controller servo --duration 4 --headless` with the same default trajectory; this is a proposed new experiment, not the archived servo result. Video and RGB-D rendering need working OpenGL. See [the full experiment guide](docs/engineering.md) for all commands.
 
-## Repository map
+## Repository map (complete prepared project)
 
 ```text
 .
@@ -229,7 +206,7 @@ The current work is simulation-only. Full collision-aware motion planning, physi
 
 **Portfolio:** Hassan Ali Janjua · Mechatronics and Robotics · [GitHub](https://github.com/HassanAliJanjua03)
 
-- Robot model: [Google DeepMind MuJoCo Menagerie, UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e), upstream commit `79a68d43c43bf2a2b281495be4c0fe7759506db2`. The upstream BSD-3-Clause notice is retained in the prepared archive at models/ur5e/LICENSE (pending upload); see model provenance (pending upload).
+- Robot model: [Google DeepMind MuJoCo Menagerie, UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e), upstream commit `79a68d43c43bf2a2b281495be4c0fe7759506db2`. The upstream BSD-3-Clause notice is reproduced in [docs/upstream_ur5e_license.txt](docs/upstream_ur5e_license.txt). The full archive retains the original model and its license.
 - [Universal Robots — DH parameters](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/)
 - [MuJoCo documentation](https://mujoco.readthedocs.io/en/stable/) · [Gymnasium](https://gymnasium.farama.org/) · [Stable-Baselines3](https://stable-baselines3.readthedocs.io/)
 
