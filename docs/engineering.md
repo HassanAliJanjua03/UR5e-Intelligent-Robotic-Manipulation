@@ -4,7 +4,7 @@ Run commands from the repository root in Windows CMD. Back up `results/` first: 
 
 ## Setup
 
-The initial online repository does not yet include all original mesh and result assets. To reproduce the experiments, install the pinned upstream model first:
+Install the official UR5e model at the pinned upstream revision before running the experiments:
 
 ```bat
 python -m pip install -r requirements.txt
@@ -12,7 +12,7 @@ python setup_model.py --ref 79a68d43c43bf2a2b281495be4c0fe7759506db2
 python validate.py
 ```
 
-If the model directory is already present from the complete archive, skip the download step.
+If the model directory is already present, skip the download step.
 
 ## Experiments
 
