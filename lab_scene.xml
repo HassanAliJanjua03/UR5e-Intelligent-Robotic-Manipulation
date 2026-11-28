@@ -1,0 +1,25 @@
+<mujoco model="UR5e robotics lab">
+  <include file="ur5e.xml"/>
+  <visual>
+    <global azimuth="130" elevation="-22" offwidth="1280" offheight="720"/>
+    <headlight ambient="0.25 0.25 0.25" diffuse="0.7 0.7 0.7"/>
+  </visual>
+  <asset>
+    <texture name="lab_grid" type="2d" builtin="checker" rgb1="0.19 0.23 0.29" rgb2="0.30 0.35 0.41" width="256" height="256"/>
+    <material name="lab_floor" texture="lab_grid" texrepeat="8 8" texuniform="true"/>
+  </asset>
+  <worldbody>
+    <light pos="1 -1 2" dir="-1 1 -2"/>
+    <light pos="-1 1 2" dir="1 -1 -2"/>
+    <geom name="lab_floor" type="plane" size="2 2 0.1" material="lab_floor"/>
+    <camera name="overview" pos="1.6 -1.6 1.3" xyaxes="0.707 0.707 0 -0.3 0.3 0.905"/>
+  </worldbody>
+  <sensor>
+    <jointpos name="base_angle" joint="shoulder_pan_joint"/>
+    <jointvel name="base_velocity" joint="shoulder_pan_joint"/>
+    <framepos name="tool_position" objtype="site" objname="attachment_site"/>
+    <framequat name="tool_orientation" objtype="site" objname="attachment_site"/>
+    <velocimeter name="tool_linear_velocity" site="attachment_site"/>
+    <gyro name="tool_angular_velocity" site="attachment_site"/>
+  </sensor>
+</mujoco>
