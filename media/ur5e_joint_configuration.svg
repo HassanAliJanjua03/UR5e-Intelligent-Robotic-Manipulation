@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="625" viewBox="0 0 1180 625" role="img" aria-labelledby="title desc">
+<title id="title">UR5e — six revolute joints at the saved IK pose</title><desc id="desc">Vector schematic projected from the original Menagerie joint origins and the recorded IK solution. Not a robot photograph.</desc>
+<rect width="1180" height="625" rx="16" fill="#f7fafc"/>
+<rect width="1180" height="85" rx="16" fill="#122c44"/><path d="M0 70H1180V85H0Z" fill="#122c44"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="33" y="39" font-size="29" font-weight="700" fill="#ffffff">UR5e | Six-axis joint configuration</text>
+<text x="34" y="66" font-size="16" fill="#b9dbe8">Recorded inverse-kinematics pose  ·  Joint centres from the MJCF model</text>
+<path d="M81.7 509.3L250.3 665.6" stroke="#d8e4ed" fill="none"/>
+<path d="M87.4 514.5L504.6 451.3" stroke="#d8e4ed" fill="none"/>
+<path d="M151.3 498.7L319.9 655.0" stroke="#d8e4ed" fill="none"/>
+<path d="M115.5 540.5L532.7 477.4" stroke="#d8e4ed" fill="none"/>
+<path d="M220.8 488.2L389.4 644.5" stroke="#d8e4ed" fill="none"/>
+<path d="M143.6 566.6L560.8 503.4" stroke="#d8e4ed" fill="none"/>
+<path d="M290.4 477.7L458.9 634.0" stroke="#d8e4ed" fill="none"/>
+<path d="M171.7 592.6L588.9 529.5" stroke="#d8e4ed" fill="none"/>
+<path d="M359.9 467.2L528.5 623.5" stroke="#d8e4ed" fill="none"/>
+<path d="M199.7 618.7L617.0 555.5" stroke="#d8e4ed" fill="none"/>
+<path d="M429.4 456.6L598.0 612.9" stroke="#d8e4ed" fill="none"/>
+<path d="M227.8 644.7L645.1 581.6" stroke="#d8e4ed" fill="none"/>
+<path d="M499.0 446.1L667.6 602.4" stroke="#d8e4ed" fill="none"/>
+<path d="M255.9 670.8L673.2 607.6" stroke="#d8e4ed" fill="none"/>
+<path d="M185.0 530.0L185.0 416.7" fill="none" stroke="#344e65" stroke-width="31" stroke-linecap="round"/><path d="M185.0 530.0L185.0 416.7" fill="none" stroke="#bdcbd5" stroke-width="25" stroke-linecap="round"/>
+<path d="M185.0 416.7L162.6 454.5" fill="none" stroke="#344e65" stroke-width="42" stroke-linecap="round"/><path d="M185.0 416.7L162.6 454.5" fill="none" stroke="#bdcbd5" stroke-width="36" stroke-linecap="round"/>
+<path d="M162.6 454.5L177.1 122.5" fill="none" stroke="#344e65" stroke-width="42" stroke-linecap="round"/><path d="M162.6 454.5L177.1 122.5" fill="none" stroke="#bdcbd5" stroke-width="36" stroke-linecap="round"/>
+<path d="M177.1 122.5L429.0 274.1" fill="none" stroke="#344e65" stroke-width="42" stroke-linecap="round"/><path d="M177.1 122.5L429.0 274.1" fill="none" stroke="#bdcbd5" stroke-width="36" stroke-linecap="round"/>
+<path d="M429.0 274.1L408.4 308.9" fill="none" stroke="#344e65" stroke-width="31" stroke-linecap="round"/><path d="M429.0 274.1L408.4 308.9" fill="none" stroke="#bdcbd5" stroke-width="25" stroke-linecap="round"/>
+<path d="M408.4 308.9L408.4 239.4" fill="none" stroke="#344e65" stroke-width="31" stroke-linecap="round"/><path d="M408.4 308.9L408.4 239.4" fill="none" stroke="#bdcbd5" stroke-width="25" stroke-linecap="round"/>
+<path d="M408.4 239.4L477.9 228.9" fill="none" stroke="#344e65" stroke-width="31" stroke-linecap="round"/><path d="M408.4 239.4L477.9 228.9" fill="none" stroke="#bdcbd5" stroke-width="25" stroke-linecap="round"/>
+<circle cx="185.0" cy="416.7" r="21" fill="#274a62"/><circle cx="185.0" cy="416.7" r="17" fill="#62b9db"/><circle cx="185.0" cy="416.7" r="9" fill="#21475e"/>
+<circle cx="162.6" cy="454.5" r="21" fill="#274a62"/><circle cx="162.6" cy="454.5" r="17" fill="#62b9db"/><circle cx="162.6" cy="454.5" r="9" fill="#21475e"/>
+<circle cx="177.1" cy="122.5" r="21" fill="#274a62"/><circle cx="177.1" cy="122.5" r="17" fill="#62b9db"/><circle cx="177.1" cy="122.5" r="9" fill="#21475e"/>
+<circle cx="429.0" cy="274.1" r="17" fill="#274a62"/><circle cx="429.0" cy="274.1" r="13" fill="#62b9db"/><circle cx="429.0" cy="274.1" r="5" fill="#21475e"/>
+<circle cx="408.4" cy="308.9" r="17" fill="#274a62"/><circle cx="408.4" cy="308.9" r="13" fill="#62b9db"/><circle cx="408.4" cy="308.9" r="5" fill="#21475e"/>
+<circle cx="408.4" cy="239.4" r="17" fill="#274a62"/><circle cx="408.4" cy="239.4" r="13" fill="#62b9db"/><circle cx="408.4" cy="239.4" r="5" fill="#21475e"/>
+<path d="M185.0 416.7 L115 405" stroke="#486d87" stroke-width="1.7" fill="none"/><rect x="96" y="386" width="46" height="29" rx="7" fill="#173b56"/><text x="119" y="406" fill="white" font-size="16" font-weight="700" text-anchor="middle">J1</text>
+<path d="M162.6 454.5 L59 339" stroke="#486d87" stroke-width="1.7" fill="none"/><rect x="40" y="320" width="46" height="29" rx="7" fill="#173b56"/><text x="63" y="340" fill="white" font-size="16" font-weight="700" text-anchor="middle">J2</text>
+<path d="M177.1 122.5 L84 133" stroke="#486d87" stroke-width="1.7" fill="none"/><rect x="65" y="114" width="46" height="29" rx="7" fill="#173b56"/><text x="88" y="134" fill="white" font-size="16" font-weight="700" text-anchor="middle">J3</text>
+<path d="M429.0 274.1 L456 218" stroke="#486d87" stroke-width="1.7" fill="none"/><rect x="437" y="199" width="46" height="29" rx="7" fill="#173b56"/><text x="460" y="219" fill="white" font-size="16" font-weight="700" text-anchor="middle">J4</text>
+<path d="M408.4 308.9 L483 324" stroke="#486d87" stroke-width="1.7" fill="none"/><rect x="464" y="305" width="46" height="29" rx="7" fill="#173b56"/><text x="487" y="325" fill="white" font-size="16" font-weight="700" text-anchor="middle">J5</text>
+<path d="M408.4 239.4 L497 131" stroke="#486d87" stroke-width="1.7" fill="none"/><rect x="478" y="112" width="46" height="29" rx="7" fill="#173b56"/><text x="501" y="132" fill="white" font-size="16" font-weight="700" text-anchor="middle">J6</text>
+<circle cx="477.9" cy="228.9" r="7" fill="#e59434" stroke="#ffffff" stroke-width="2"/><path d="M477.9 228.9L560 250" stroke="#ae711f" stroke-width="1.5"/><text x="565" y="254" fill="#9a5c14" font-size="15" font-weight="700">Flange</text>
+<text x="32" y="597" font-size="14" fill="#536779">Schematic · projected joint centres, not mesh rendering</text>
+<path d="M630 112V592" stroke="#d5e1e9"/>
+<text x="665" y="128" font-size="22" fill="#173b56" font-weight="700">Joint angles</text><text x="665" y="154" font-size="15" fill="#566d7e">Home pose vs. recorded target (degrees)</text>
+<text x="665" y="194" font-size="14" fill="#657a8b" font-weight="700">AXIS</text><text x="985" y="194" font-size="14" fill="#657a8b" font-weight="700" text-anchor="end">HOME</text><text x="1145" y="194" font-size="14" fill="#657a8b" font-weight="700" text-anchor="end">IK TARGET</text>
+<rect x="650" y="219" width="510" height="45" rx="6" fill="#e8f1f7"/><text x="668" y="247" font-size="17" fill="#0e6c91" font-weight="700">J1</text><text x="717" y="247" font-size="17" fill="#21384b">Shoulder pan</text><text x="985" y="247" font-size="17" fill="#475f72" text-anchor="end">-90°</text><text x="1145" y="247" font-size="18" fill="#173b56" font-weight="700" text-anchor="end">-145.507°</text>
+<rect x="650" y="270" width="510" height="45" rx="6" fill="#f2f6f9"/><text x="668" y="298" font-size="17" fill="#0e6c91" font-weight="700">J2</text><text x="717" y="298" font-size="17" fill="#21384b">Shoulder lift</text><text x="985" y="298" font-size="17" fill="#475f72" text-anchor="end">-90°</text><text x="1145" y="298" font-size="18" fill="#173b56" font-weight="700" text-anchor="end">-91.254°</text>
+<rect x="650" y="321" width="510" height="45" rx="6" fill="#e8f1f7"/><text x="668" y="349" font-size="17" fill="#0e6c91" font-weight="700">J3</text><text x="717" y="349" font-size="17" fill="#21384b">Elbow</text><text x="985" y="349" font-size="17" fill="#475f72" text-anchor="end">90°</text><text x="1145" y="349" font-size="18" fill="#173b56" font-weight="700" text-anchor="end">119.896°</text>
+<rect x="650" y="372" width="510" height="45" rx="6" fill="#f2f6f9"/><text x="668" y="400" font-size="17" fill="#0e6c91" font-weight="700">J4</text><text x="717" y="400" font-size="17" fill="#21384b">Wrist 1</text><text x="985" y="400" font-size="17" fill="#475f72" text-anchor="end">-90°</text><text x="1145" y="400" font-size="18" fill="#173b56" font-weight="700" text-anchor="end">-208.642°</text>
+<rect x="650" y="423" width="510" height="45" rx="6" fill="#e8f1f7"/><text x="668" y="451" font-size="17" fill="#0e6c91" font-weight="700">J5</text><text x="717" y="451" font-size="17" fill="#21384b">Wrist 2</text><text x="985" y="451" font-size="17" fill="#475f72" text-anchor="end">-90°</text><text x="1145" y="451" font-size="18" fill="#173b56" font-weight="700" text-anchor="end">-124.493°</text>
+<rect x="650" y="474" width="510" height="45" rx="6" fill="#f2f6f9"/><text x="668" y="502" font-size="17" fill="#0e6c91" font-weight="700">J6</text><text x="717" y="502" font-size="17" fill="#21384b">Wrist 3</text><text x="985" y="502" font-size="17" fill="#475f72" text-anchor="end">0°</text><text x="1145" y="502" font-size="18" fill="#173b56" font-weight="700" text-anchor="end">90.000°</text>
+<rect x="650" y="525" width="510" height="60" rx="8" fill="#173b56"/><text x="667" y="548" font-size="14" fill="#b9dbe8">DESIRED FLANGE POSITION (m)</text><text x="667" y="571" font-size="19" fill="#ffffff" font-weight="700">X 0.300   ·   Y 0.300   ·   Z 0.500</text></g></svg>

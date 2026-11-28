@@ -1,158 +1,224 @@
 <div align="center">
 
-# UR5e | From Kinematics to Motion Control
+# UR5e — Intelligent Robotic Manipulation
 
-**A six-axis robotics engineering project in MuJoCo**
+**6-DOF kinematics · Robot dynamics · Advanced motion control · MuJoCo**
 
-`Python` · `MuJoCo` · `Robotics` · `Nonlinear Control` · `RGB-D` · `Reinforcement Learning`
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![MuJoCo](https://img.shields.io/badge/MuJoCo-173B56?style=flat-square)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![Robotics](https://img.shields.io/badge/Robotics-008B95?style=flat-square)
 
-[Technical notes](docs/engineering.md) · [Recorded controller metrics](results/engineering/controller_comparison.csv)
+<img src="media/ur5e_simulation.png" alt="UR5e during my recorded MuJoCo simulation" width="100%">
+
+[**Computed-torque motion — MP4**](results/engineering/computed.mp4) · [**Servo motion — MP4**](results/engineering/servo.mp4) · [**Results**](results/engineering/) · [**Run the project**](#run-the-project)
 
 </div>
 
-> **Repository status:** Source code, numerical summaries and the experiment guide are published. Original simulation photographs, full-resolution plots, MP4 videos, raw logs, checkpoint and bundled robot meshes are still in the prepared project archive and have not yet been transferred. The vector comparison below is generated from the recorded numerical metrics. No original media has been resized or recompressed.
+## About the project
 
-## Why I worked on this project
+I started this project to understand what happens between commanding a robotic arm and seeing it reach its desired position. Using the UR5e model in MuJoCo, I worked through the complete motion-control workflow: mathematical modelling, kinematics, trajectory generation, physics simulation and controller evaluation.
 
-I wanted to go beyond making a robot move in a simulator. As a mechatronics and robotics student, I wanted to understand the relationship between the mathematical model of a manipulator, its physical behaviour and the performance of its controller. I used the six-axis Universal Robots UR5e as the platform for exploring those relationships.
+The part I found particularly interesting was comparing the same trajectory under PD, PID and computed-torque control. Rather than judging the motion visually, I recorded joint angles, torques and flange positions, then used the data to compare tracking performance.
 
-The project starts with a Denavit–Hartenberg model built independently of MuJoCo, checks the kinematic calculations against the simulator, and progresses to numerical inverse kinematics, robot dynamics and closed-loop joint control. The goal is to make the entire workflow reproducible: define a motion, execute it in physics simulation, collect data and evaluate the results.
+| 6 revolute joints | 32 FK validation poses | 0.01857 mm Cartesian RMSE | 0.00155° joint RMSE |
+| :---: | :---: | :---: | :---: |
+| UR5e | DH model vs. MuJoCo | Computed torque | Computed torque |
 
-This repository uses the original [MuJoCo Menagerie UR5e model](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e), rather than claiming to have designed the industrial robot itself. The accompanying learning lab, mathematical calculations, controllers and analysis are the focus of the project.
+## Simulation demonstrations
 
-## Results at a glance
+| Position servo | Computed-torque controller |
+| :---: | :---: |
+| [![Recorded servo motion](media/servo_motion.png)](results/engineering/servo.mp4) | [![Recorded computed torque motion](media/ur5e_simulation.png)](results/engineering/computed.mp4) |
+| [Watch / download original MP4](results/engineering/servo.mp4) | [Watch / download original MP4](results/engineering/computed.mp4) |
 
-| 32 configurations | 0.0186 mm | 6 axes |
-| :---: | :---: | :---: |
-| Independent FK checked against MuJoCo | Computed-torque Cartesian RMSE, in the recorded simulation | Joint positions, velocities and torques logged |
+## Robot and joint configuration
 
-The computed-torque run recorded **0.00155° joint RMSE** and a maximum Cartesian error of **0.0411 mm**. These are simulation results, not physical robot accuracy specifications.
+<div align="center">
+<img src="media/ur5e_model.png" alt="Original UR5e model rendered in MuJoCo Menagerie" width="85%">
+<br><em>UR5e model render — Google DeepMind MuJoCo Menagerie</em>
+</div>
 
-## 01 · Robot model and laboratory
+The robot has six independently actuated revolute joints. I use the flange (`attachment_site`) as the end-effector frame; a separate gripper has not been integrated.
 
-The fixed-base UR5e has six revolute joints: shoulder pan, shoulder lift, elbow and three wrist joints. Its MJCF description includes visual meshes, collision geometries, inertias, damping, joint limits and original position actuators. The custom laboratory adds an overview camera, lighting, floor and virtual sensors. All kinematic calculations use the upstream `attachment_site` (flange); a gripper TCP is not included.
+![Six joint positions and recorded inverse-kinematics angles](media/ur5e_joint_configuration.svg)
 
+The illustrated target is the saved IK solution for position **(0.300, 0.300, 0.500) m** and XYZ Euler orientation **(0°, 90°, 0°)**. The source values are available in [`ik_target.json`](results/engineering/ik_target.json).
 
+| Axis | Joint | Home (°) | IK target (°) |
+|---|---|---:|---:|
+| J1 | Shoulder pan | -90 | -145.507 |
+| J2 | Shoulder lift | -90 | -91.254 |
+| J3 | Elbow | 90 | 119.896 |
+| J4 | Wrist 1 | -90 | -208.642 |
+| J5 | Wrist 2 | -90 | -124.493 |
+| J6 | Wrist 3 | 0 | 90.000 |
 
-The architecture follows a conventional robotics feedback loop:
+## Mathematical modelling
+
+### Denavit–Hartenberg parameters
+
+I used the standard DH convention, keeping the manufacturer's nominal dimensions and the rounded Menagerie dimensions separate. This makes the comparison with the simulator meaningful.
+
+| Joint | θ | a (mm) | d (mm) | α (°) | Menagerie a / d (mm) |
+|---|---|---:|---:|---:|---:|
+| J1 | θ₁ | 0 | 162.5 | +90 | 0 / 163 |
+| J2 | θ₂ | -425 | 0 | 0 | -425 / 0 |
+| J3 | θ₃ | -392.2 | 0 | 0 | -392 / 0 |
+| J4 | θ₄ | 0 | 133.3 | +90 | 0 / 134 |
+| J5 | θ₅ | 0 | 99.7 | -90 | 0 / 100 |
+| J6 | θ₆ | 0 | 99.6 | 0 | 0 / 100 |
+
+### Forward and inverse kinematics
+
+The homogeneous transformation for each link is:
+
+$$ A_i = R_z(\theta_i)T_z(d_i)T_x(a_i)R_x(\alpha_i) $$
+
+$$ {}^0T_6(q)=\prod_{i=1}^{6}A_i(q_i)=\begin{bmatrix} R & p \\ 0 & 1 \end{bmatrix} $$
+
+The geometric Jacobian relates joint velocities to the Cartesian twist. I used an orientation-weighted damped least-squares method with joint-limit clamping and backtracking for numerical IK:
+
+$$ \dot{x}=J(q)\dot{q},\qquad \Delta q=J_w^T(J_wJ_w^T+\lambda^2I)^{-1}e_w $$
+
+### Kinematic validation
+
+| Maximum discrepancy across 32 saved poses | Result |
+|---|---:|
+| Nominal DH position vs. MuJoCo | 1.1358 mm |
+| Menagerie DH position vs. MuJoCo | 4.65 × 10⁻¹³ mm |
+| Orientation | 6.43 × 10⁻¹⁶ rad |
+| Jacobian component difference | 1.23 × 10⁻¹⁵ |
+
+The model-specific DH formulation agrees with MuJoCo at floating-point precision. This is a consistency check between mathematical models, not the physical accuracy of a real UR5e. The smallest weighted Jacobian singular value is also evaluated to identify near-singular configurations.
+
+[Mathematical implementation](engineering_math.py) · [Raw validation results](results/engineering/fk_validation.csv)
+
+## Robot dynamics and motion control
+
+The motion is governed by the manipulator equation:
+
+$$ M(q)\ddot q+b(q,\dot q)=\tau+\tau_{passive}+\tau_{contact} $$
+
+I used quintic trajectories to achieve rest-to-rest motion with zero reference velocity and acceleration at the endpoints:
+
+$$ q_d(t)=q_0+(q_f-q_0)(10s^3-15s^4+6s^5),\qquad s=t/T $$
 
 ```mermaid
 flowchart LR
-    A[Desired pose or joint angles] --> B[IK / joint waypoints]
+    A[Target pose or angles] --> B[IK / joint waypoints]
     B --> C[Quintic trajectory]
-    C --> D[Servo / PD / PID / computed torque]
+    C --> D[Controller]
     D --> E[MuJoCo UR5e]
     E --> F[Joint states and flange pose]
     F --> D
     F --> G[CSV logs and plots]
-    E --> H[RGB-D and MP4]
 ```
 
-## 02 · Denavit–Hartenberg modelling and forward kinematics
-
-I used the standard DH convention, with angles in radians internally and linear dimensions in metres. The manufacturer nominal dimensions and the rounded Menagerie dimensions are maintained separately in [`engineering_math.py`](engineering_math.py).
-
-| Joint | Variable | Nominal a (mm) | Nominal d (mm) | Twist α (°) | Menagerie a / d (mm) |
-|---|---|---:|---:|---:|---:|
-| 1 | θ₁ | 0 | 162.5 | +90 | 0 / 163 |
-| 2 | θ₂ | -425 | 0 | 0 | -425 / 0 |
-| 3 | θ₃ | -392.2 | 0 | 0 | -392 / 0 |
-| 4 | θ₄ | 0 | 133.3 | +90 | 0 / 134 |
-| 5 | θ₅ | 0 | 99.7 | -90 | 0 / 100 |
-| 6 | θ₆ | 0 | 99.6 | 0 | 0 / 100 |
-
-$$ A_i = R_z(\theta_i)T_z(d_i)T_x(a_i)R_x(\alpha_i) $$
-
-$$ {}^0T_6(q)=\prod_{i=1}^{6}A_i(q_i)=\begin{bmatrix}R&p\\0&1\end{bmatrix} $$
-
-At the mathematical zero configuration, nominal FK gives `[-817.2, -232.9, 62.8] mm` and the model-specific FK gives `[-817, -234, 63] mm`. The zero pose is a mathematical reference, not a recommended motion target.
-
-### Independent verification
-
-| Metric across 32 saved poses | Maximum discrepancy |
-|---|---:|
-| Manufacturer nominal position vs. MuJoCo | 1.1358 mm |
-| Model-specific position vs. MuJoCo | 4.65 × 10⁻¹³ mm |
-| Model-specific orientation | 6.43 × 10⁻¹⁶ rad |
-| Geometric Jacobian component difference | 1.23 × 10⁻¹⁵ |
-
-The model-specific agreement is at floating-point precision; the nominal DH difference is consistent with the differing dimensions. This checks model consistency, not accuracy against a physical robot. Raw FK validation data (pending upload).
-
-## 03 · Inverse kinematics, Jacobian and singularities
-
-The numerical solver uses a world-frame rotation-vector residual, damped least squares, joint-limit clamping and backtracking. The geometric Jacobian maps joint velocities to flange twist:
-
-$$ \dot{x}=J(q)\dot{q},\qquad \Delta q=J_w^T(J_wJ_w^T+\lambda^2I)^{-1}e_w $$
-
-The subscript w denotes the orientation-weighted Jacobian and residual. For singularity analysis, the minimum singular value of the scaled Jacobian is recorded; it falls near zero at the zero configuration.
-
-A saved IK example targets **(0.300, 0.300, 0.500) m** with fixed-axis XYZ Euler angles **(0°, 90°, 0°)**. The solution stored in the experiment is:
-
-| J1 | J2 | J3 | J4 | J5 | J6 |
-|---:|---:|---:|---:|---:|---:|
-| -145.507° | -91.254° | 119.896° | -208.642° | -124.493° | 90.000° |
-
-[Saved target and solution](results/engineering/ik_target.json). Recomputing the model-specific FK from the saved joint angles gives a position residual of approximately 0.000020 mm; this is a numerical pose residual, not an achieved dynamic tracking error. A local IK solution alone does not establish a collision-free trajectory.
-
-## 04 · Dynamics and trajectory generation
-
-The simulation extracts the joint-space mass matrix, gravity and velocity-dependent bias forces. A saved dynamics experiment includes the inertia matrix and the unconstrained inverse-dynamics torque for an example acceleration. The mass matrix is symmetric positive definite at the sampled pose.
-
-$$ M(q)\ddot q+b(q,\dot q)=\tau+\tau_{passive}+\tau_{contact} $$
-
-Smooth rest-to-rest motion is generated with quintic polynomials:
-
-$$ q_d(t)=q_0+(q_f-q_0)(10s^3-15s^4+6s^5),\qquad s=t/T $$
-
-The profile gives zero reference velocity and acceleration at both endpoints. The script checks joint limits and discrete path samples for contact, then checks contact during integration. This is not a continuous collision guarantee or a general obstacle planner.
-
-Saved dynamics data (pending upload) · [Trajectory and controller implementation](engineering_lab.py)
-
-## 05 · Closed-loop control and performance
-
-The built-in servo is the upstream position actuator. The custom PD/PID and computed-torque strategies apply idealized generalized torques, with the original actuators disabled and the original force limits retained. PD/PID also include bias and passive-force compensation; the integral term is bounded. Computed torque additionally uses the mass matrix and reference acceleration.
+Four control strategies are available: the original MuJoCo position servo, PD, PID and computed torque. The custom torque controllers use idealized joint torques with actuator limits. The computed-torque law includes the joint-space mass matrix and bias terms:
 
 $$ \tau=M(q)(\ddot q_d+K_pe+K_d\dot e)+b(q,\dot q)-\tau_{passive} $$
 
-### Matched-trajectory experiment
+[Controller and trajectory code](engineering_lab.py) · [Saved inertia matrix and dynamics data](results/engineering/dynamics.npz)
 
-I compared the three custom controllers using their recorded common joint reference: 650 samples per run at 20 ms logging intervals. Their time grids and six reference-angle columns match exactly. The results are calculated from the original CSV logs.
+## Experimental results
 
-| Controller | Joint RMSE (°) | Cartesian RMSE (mm) | Max error (mm) | Peak torque (Nm) | Absolute work (J) |
-|---|---:|---:|---:|---:|---:|
-| PD | 0.03106 | 0.62123 | 1.70922 | 23.7327 | 28.8904 |
-| PID | 0.03117 | 0.61503 | 1.61944 | 23.7328 | 28.8907 |
-| **Computed torque** | **0.00155** | **0.01857** | **0.04107** | 23.7311 | 28.8523 |
+### Controller comparison
 
-![Matched controller comparison](media/online_controller_comparison.svg)
+PD, PID and computed torque were tested against the same six-joint reference trajectory (650 samples per run, 20 ms logging interval).
 
-The model-based controller tracks the reference more closely in this particular simulation, with similar peak torque. PID only slightly improves Cartesian RMSE relative to PD; adding an integral term does not automatically make every metric better. All three logs report zero sampled contacts and zero saturated samples. The work metric is the integral of absolute joint mechanical power, not electrical energy.
+| Controller | Joint RMSE (°) | Cartesian RMSE (mm) | Max error (mm) | Peak torque (Nm) |
+|---|---:|---:|---:|---:|
+| PD | 0.03106 | 0.62123 | 1.70922 | 23.7327 |
+| PID | 0.03117 | 0.61503 | 1.61944 | 23.7328 |
+| **Computed torque** | **0.00155** | **0.01857** | **0.04107** | 23.7311 |
 
-### Separate servo demonstration
+![Cartesian tracking RMSE from the matched experiments](media/controller_comparison.svg)
 
-The servo log has 550 samples and ends at 10.98 s, while the other logs end at 12.98 s. Its reference also differs. The servo result (0.79286° joint RMSE, 14.47223 mm Cartesian RMSE, 21.7788 Nm peak torque) is therefore presented as a separate experiment, not evidence of a fair four-controller ranking.
+Computed torque reduced Cartesian tracking error by approximately 97% relative to PD on this simulation, with similar peak torque. The original servo run is a separate demonstration: it used a different trajectory and duration, so I have not included it in the matched comparison.
 
-### Original engineering plots
+### Joint-angle tracking
 
-The archived experiment contains joint tracking, torque, Cartesian trajectory and error plots for all four controllers, plus the original servo and computed-torque recordings. These native-resolution files and raw time-series logs are pending upload.
+![Reference and actual joint angles for all six axes](results/engineering/computed_tracking.png)
 
-[Full recorded metrics](results/engineering/controller_comparison.csv)
+### Torque and Cartesian tracking
 
-## 06 · Virtual sensing and reinforcement learning
+![Six-axis torque measurements](results/engineering/computed_torque.png)
 
-The overview camera captures RGB and metric depth information. The recorded images are original outputs, not generated visuals. Raw depth is stored as a NumPy array in the prepared archive.
+| Flange trajectory | Cartesian tracking error |
+| :---: | :---: |
+| [![3D flange trajectory](results/engineering/computed_trajectory.png)](results/engineering/computed_trajectory.png) | [![Cartesian tracking error](results/engineering/computed_error.png)](results/engineering/computed_error.png) |
 
-The original RGB and depth files are pending upload. [Capture script](capture_camera.py)
+### Full experiment gallery
 
-A Gymnasium reaching environment is also included. Its six bounded actions command small joint-position increments; its 15-component observation contains joint positions, velocities and goal-relative flange position. The archive contains a saved PPO checkpoint, but no held-out evaluation log or success-rate evidence. It is an experimental reaching baseline, not a trained grasping system.
+Click any graph to view its original resolution. Each controller has a joint-angle plot, torque plot, 3D flange trajectory and Cartesian error plot.
 
-[Environment](reaching_rl.py) · Checkpoint (pending upload)
+<details>
+<summary><b>Position servo</b> — four recorded plots</summary>
 
-## Reproduce the experiments
+![servo joint angles](results/engineering/servo_tracking.png)
 
-Download the pinned upstream robot model using the setup command below (skip it if the full original archive has already been extracted). Use a fresh Python virtual environment with MuJoCo-compatible dependencies; Python 3.12 is a reasonable starting point if available. The uploaded PPO checkpoint reports Python 3.15.2 and SB3 2.9.2, so model compatibility may require that environment.
+![servo joint torques](results/engineering/servo_torque.png)
+
+| Flange trajectory | Cartesian tracking error |
+| :---: | :---: |
+| [![servo trajectory](results/engineering/servo_trajectory.png)](results/engineering/servo_trajectory.png) | [![servo error](results/engineering/servo_error.png)](results/engineering/servo_error.png) |
+
+[Raw time-series data](results/engineering/servo.csv)
+
+</details>
+
+<details open>
+<summary><b>PD control</b> — four recorded plots</summary>
+
+![pd joint angles](results/engineering/pd_tracking.png)
+
+![pd joint torques](results/engineering/pd_torque.png)
+
+| Flange trajectory | Cartesian tracking error |
+| :---: | :---: |
+| [![pd trajectory](results/engineering/pd_trajectory.png)](results/engineering/pd_trajectory.png) | [![pd error](results/engineering/pd_error.png)](results/engineering/pd_error.png) |
+
+[Raw time-series data](results/engineering/pd.csv)
+
+</details>
+
+<details>
+<summary><b>PID control</b> — four recorded plots</summary>
+
+![pid joint angles](results/engineering/pid_tracking.png)
+
+![pid joint torques](results/engineering/pid_torque.png)
+
+| Flange trajectory | Cartesian tracking error |
+| :---: | :---: |
+| [![pid trajectory](results/engineering/pid_trajectory.png)](results/engineering/pid_trajectory.png) | [![pid error](results/engineering/pid_error.png)](results/engineering/pid_error.png) |
+
+[Raw time-series data](results/engineering/pid.csv)
+
+</details>
+
+[Complete controller metrics (CSV)](results/engineering/controller_comparison.csv)
+
+## RGB-D sensing and reinforcement learning
+
+I also explored MuJoCo's virtual camera and metric depth output. The RGB-D data provides a starting point for future perception and manipulation experiments.
+
+| RGB camera output | Depth preview |
+| :---: | :---: |
+| ![RGB camera output](results/camera_rgb.png) | ![Depth preview](results/camera_depth_preview.png) |
+
+[Capture script](capture_camera.py) · [Metric depth array](results/camera_depth_m.npy)
+
+The project includes a Gymnasium reaching environment and a saved PPO checkpoint. The observation includes joint positions, velocities and goal-relative position. This is an experimental reaching baseline; a held-out success rate has not yet been established.
+
+[RL environment](reaching_rl.py) · [Saved PPO checkpoint](results/engineering/ppo_reach.zip)
+
+## Run the project
 
 ```bat
+git clone https://github.com/HassanAliJanjua03/UR5e-Intelligent-Robotic-Manipulation.git
+cd UR5e-Intelligent-Robotic-Manipulation
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
@@ -160,54 +226,32 @@ python setup_model.py --ref 79a68d43c43bf2a2b281495be4c0fe7759506db2
 python validate.py
 python engineering_math.py
 python engineering_lab.py verify
-python lab.py --mode coordinated
 ```
 
-To repeat the matching control comparison:
+The official robot assets are installed locally under `models/ur5e/` by the setup script. Back up `results/` before running the experiments to preserve the original logs and recordings.
 
 ```bat
-python engineering_lab.py motion --controller pd --headless
-python engineering_lab.py motion --controller pid --headless
+python lab.py --mode coordinated
+python engineering_lab.py ik --xyz 0.3 0.3 0.5 --rpy 0 90 0
 python engineering_lab.py motion --controller computed --video
 python engineering_results.py
+python capture_camera.py
 ```
 
-**Back up `results/` before running.** The original scripts overwrite same-named outputs. For a fair servo comparison, also run `python engineering_lab.py motion --controller servo --duration 4 --headless` with the same default trajectory; this is a proposed new experiment, not the archived servo result. Video and RGB-D rendering need working OpenGL. See [the full experiment guide](docs/engineering.md) for all commands.
+[Full experiment guide](docs/engineering.md)
 
-## Repository map (complete prepared project)
+## Next steps
 
-```text
-.
-├── models/ur5e/             # Pinned upstream MJCF, meshes and license
-├── lab_scene.xml            # Custom simulation scene source
-├── lab.py                   # Basic motion and sensor logging
-├── engineering_math.py      # Independent DH, FK, IK, Jacobian, quintic
-├── engineering_lab.py       # Validation, dynamics and controllers
-├── engineering_results.py   # Measured data plots and metrics
-├── reaching_rl.py           # Experimental PPO reaching environment
-├── capture_camera.py        # RGB and depth capture
-├── results/                 # Original numerical logs, plots and videos
-├── media/                   # Actual video frames and vector comparison
-├── docs/                    # Technical method and experiment guide
-├── requirements.txt
-└── requirements-rl.txt
-```
+I would like to extend this project with gripper integration, object localization, pick-and-place, and a more complete evaluation of the learned reaching policy. I also want to test the controllers with varied payloads and speeds, rather than only one reference trajectory.
 
-## What I would improve next
+## References
 
-- Save and analyse a reproducible workspace point cloud; the sampling implementation is present but no workspace output was supplied.
-- Repeat all four controllers with the same trajectory, then vary payload, speed and gains to test robustness.
-- Integrate a Robotiq gripper, calibrated tool frame and contact-aware pick-and-place.
-- Use RGB-D observations for object localization and evaluate the PPO policy on held-out seeds.
-
-The current work is simulation-only. Full collision-aware motion planning, physical hardware tests, visual servoing and grasping are not claimed as completed.
-
-## Credits and references
-
-**Portfolio:** Hassan Ali Janjua · Mechatronics and Robotics · [GitHub](https://github.com/HassanAliJanjua03)
-
-- Robot model: [Google DeepMind MuJoCo Menagerie, UR5e](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e), upstream commit `79a68d43c43bf2a2b281495be4c0fe7759506db2`. The upstream BSD-3-Clause notice is reproduced in [docs/upstream_ur5e_license.txt](docs/upstream_ur5e_license.txt). The full archive retains the original model and its license.
+- [UR5e model — MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e) · [Upstream BSD-3-Clause license](docs/upstream_ur5e_license.txt)
 - [Universal Robots — DH parameters](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/)
 - [MuJoCo documentation](https://mujoco.readthedocs.io/en/stable/) · [Gymnasium](https://gymnasium.farama.org/) · [Stable-Baselines3](https://stable-baselines3.readthedocs.io/)
 
-Project scripts and documentation were developed with AI assistance as part of the learning workflow. The archived simulation results are from the supplied project files. No claim is made to authorship of the upstream robot geometry or its physical design. A repository-wide license for original material has not been selected; the upstream license remains in force for upstream assets.
+---
+
+**Hassan Ali Janjua** · Mechatronics & Robotics · [GitHub](https://github.com/HassanAliJanjua03)
+
+Open-source robot model. Results are from the recorded MuJoCo simulation.
